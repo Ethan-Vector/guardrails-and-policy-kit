@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guardrails-and-policy-kit"
+version = "0.1.0"
+description = "Vendor-agnostic guardrails toolkit: policy packs, injection defenses, PII redaction, output constraints, and red-team suites."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name="Ethan (pen name)"}]
+dependencies = [
+  "pydantic>=2.6",
+  "PyYAML>=6.0.1",
+  "orjson>=3.9",
+  "typer>=0.12",
+  "rich>=13.7"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5.0",
+  "mypy>=1.8",
+]
+
+[project.scripts]
+guardrails-kit = "guardrails_kit.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

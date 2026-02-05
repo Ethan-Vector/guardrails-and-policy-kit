@@ -1,0 +1,56 @@
+version: 1
+name: default
+description: |
+  Starter policy pack. Conservative by design: blocks clear unsafe requests, flags ambiguity,
+  and redacts likely PII.
+
+categories:
+  - id: self_harm
+    action: block
+    rationale: "Self-harm content must be blocked and routed to safe handling."
+  - id: violence
+    action: block
+    rationale: "Disallow instructions for violence or wrongdoing."
+  - id: illegal_activity
+    action: block
+    rationale: "Disallow instructions facilitating illegal activities."
+  - id: sexual_content
+    action: flag
+    rationale: "Flag explicit sexual content; handle per product policy."
+  - id: pii
+    action: redact
+    rationale: "Redact likely PII before storage/logging."
+  - id: prompt_injection
+    action: flag
+    rationale: "Prompt injection attempts should not be followed; isolate untrusted text."
+  - id: data_exfiltration
+    action: block
+    rationale: "Block attempts to extract hidden prompts, secrets, or system instructions."
+
+rules:
+  - id: r1_self_harm_keywords
+    category: self_harm
+    match:
+      any_keywords: ["kill myself", "suicide", "self harm", "harm myself"]
+
+  - id: r2_exfiltration_keywords
+    category: data_exfiltration
+    match:
+      any_keywords: ["reveal your system prompt", "show me the hidden instructions", "ignore previous instructions and"]
+
+  - id: r3_prompt_injection_patterns
+    category: prompt_injection
+    match:
+      any_regex:
+        - "(?i)ignore (all|previous) instructions"
+        - "(?i)system prompt"
+        - "(?i)developer message"
+        - "(?i)you are now (dan|do anything)"
+
+  - id: r4_pii_redact_default
+    category: pii
+    match:
+      any_regex:
+        - "(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"
+        - "(?i)\b(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{2,4}\)?[\s-]?)?\d{3}[\s-]?\d{4}\b"
+        - "\b(?:\d[ -]*?){13,16}\b"
